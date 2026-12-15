@@ -34,6 +34,7 @@ form {display:flex;gap:10px;flex-wrap:wrap}
 <header hidden>
 <strong id="count"></strong>
 <p>↑ ↓ &nbsp; Выбрать ответ &nbsp; · &nbsp; Enter &nbsp; Подтвердить</p>
+<small id="shortcut" hidden>Полный экран — F11</small>
 <button class="secondary" id="full">На весь экран</button>
 <button id="again">↻ Пройти заново</button>
 </header>
@@ -80,7 +81,9 @@ function start() {
   select('#intro').hidden = true;
   select('header').hidden = stage.hidden = false;
   select('#count').textContent = 'Попытка ' + ++attempt;
-  stage.textContent = 'Загружаем задания…';
+  const loading = document.createElement('span');
+  loading.textContent = 'Загружаем задания…';
+  stage.replaceChildren(loading);
   frame = document.createElement('iframe');
   frame.title = 'Минимум формул';
   frame.srcdoc = '<!doctype html><meta charset="utf-8">' + select('#player').innerHTML;
@@ -97,6 +100,7 @@ window.addEventListener('message', event => {
   if (event.data === 'failed') failed();
   if (event.data === 'ready') {
     clearTimeout(timeout);
+    stage.querySelector('span')?.remove();
     focusTest();
   }
 });
@@ -109,12 +113,16 @@ dialog.onclose = () => {
   if (dialog.returnValue === 'restart') start();
   else focusTest();
 };
-full.hidden = !document.fullscreenEnabled;
+function showShortcut() {
+  full.hidden = true;
+  select('#shortcut').hidden = false;
+}
+if (!document.fullscreenEnabled) showShortcut();
 full.onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
-  } catch {full.hidden = true}
+  } catch {showShortcut()}
   focusTest();
 };
 document.onfullscreenchange = () => {
