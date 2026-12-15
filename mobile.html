@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f3f5fc">
+<title>Минимум формул · Биохимия</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172046;--dim:#55617d;--blue:#4147cf;--line:#dce1f0}
+body{margin:0;color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f3f5fc}
+main{width:min(100%,680px);margin:auto;padding:0 16px max(26px,env(safe-area-inset-bottom))}
+button,input{font:inherit;cursor:pointer;touch-action:manipulation}
+button{color:inherit;border:0;background:white;min-height:46px;padding:10px 15px;border-radius:14px;font-weight:600;transition:background .15s}
+button:active{filter:brightness(.93)}
+button:focus-visible,input:focus-visible{outline:3px solid #876cff;outline-offset:2px}
+button:disabled{opacity:1;cursor:default}
+[hidden]{display:none!important}
+.row,header,.group{display:flex;align-items:center;gap:10px}
+.row,header{justify-content:space-between}
+header{height:74px}
+.brand{font-size:17px;font-weight:700;letter-spacing:-.4px}
+.logo{display:grid;place-items:center;background:var(--blue);color:white;width:34px;height:34px;border-radius:11px;font-size:23px}
+#sound{display:flex;align-items:center;gap:6px;color:var(--blue);font-size:14px;padding:8px 12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(34px,6.6vw,50px);line-height:1.04;letter-spacing:-.045em}
+h2{font-size:21px;letter-spacing:-.55px;line-height:1.2}
+.muted,small{color:var(--dim);font-size:14px}
+.hero{background:linear-gradient(120deg,#292a85,#514cea);position:relative;isolation:isolate;color:white;border-radius:24px;padding:28px;overflow:hidden}
+.hero p{margin-top:22px;color:#e5e7ff;font-size:15px}
+.hero small{display:block;color:#dbddff;margin-bottom:16px}
+.molecule{position:absolute;right:13%;top:43%;width:1px;height:1px;z-index:-1;transform:rotate(-25deg)}
+.bond{position:absolute;left:0;top:0;width:95px;height:6px;transform-origin:left center;background:linear-gradient(#fff9,#a09efa);transform:rotate(var(--r))}
+.bond:after,.molecule:after{content:"";position:absolute;width:43px;aspect-ratio:1;border-radius:50%;right:-18px;top:-18px;background:radial-gradient(circle at 30% 20%,white,#aba9ff 28%,#6863df 65%,#3430a0);box-shadow:0 10px 25px #21199466}
+.molecule:after{width:78px;right:-39px;top:-36px;background:radial-gradient(circle at 28% 20%,white,#9fead7 30%,#58babc 64%,#4454a4)}
+.card,dialog{padding:22px;border:1px solid var(--line);border-radius:22px;background:white;color:var(--ink)}
+.card{margin-top:16px}
+.stack{display:grid;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;border:1.5px solid var(--line);padding:16px}
+.mode:before{content:"";width:18px;height:18px;flex:none;border:1.5px solid #9fa9c3;border-radius:50%}
+.mode[aria-pressed=true]{color:#3337aa;background:#f2f2ff;border-color:#6468df}
+.mode[aria-pressed=true]:before{background:white;border:6px solid var(--blue);width:9px;height:9px}
+.mode small{display:block;font-weight:400;margin-top:3px}
+.primary{width:100%;background:var(--blue);color:white;min-height:52px;font-size:17px}
+.secondary{background:#eef0fc;color:#3639ac}
+.subtle{background:none;color:var(--dim);font-size:14px}
+#home .stack{margin:18px 0}
+#bar{height:6px;background:#dfe3f3;border-radius:8px;overflow:hidden;margin:12px 0 18px}
+#fill{height:100%;background:var(--blue);border-radius:8px}
+#clock{font-weight:700;font-variant-numeric:tabular-nums;background:#e6e9ff;color:#3338aa;padding:5px 12px;border-radius:20px}
+#clock.low{color:#982f15;background:#ffded4}
+#prompt{font-size:clamp(18px,3.8vw,22px)}
+.picture{position:relative;width:100%;margin:12px 0;display:grid;place-items:center;padding:15px 12px 22px;min-height:120px;border:1px solid var(--line);border-radius:18px}
+.picture img{display:block;max-width:100%;max-height:clamp(128px,24vh,226px);width:auto}
+.picture span{position:absolute;right:10px;bottom:4px;color:var(--dim);font-size:12px;font-weight:500}
+.answer{display:flex;align-items:center;gap:12px;min-height:54px;text-align:left;border:1px solid var(--line);font-size:16px;overflow-wrap:anywhere;line-height:1.25}
+.answer b{display:grid;place-items:center;flex:none;background:#eef0fa;font-size:14px;color:#525c84;width:30px;height:30px;border-radius:9px}
+.answer.selected{border-color:var(--blue);background:#eeeefe}
+.answer.correct,#feedback.good{color:#116246;background:#d9f7ec;border-color:#77c6ab}
+.answer.wrong,#feedback.bad{color:#983f31;background:#ffebe6;border-color:#eba997}
+.answer.correct b,.answer.wrong b{background:#ffffffa8;color:inherit}
+#feedback{padding:12px 15px;margin-top:10px;border-radius:14px;overflow-wrap:anywhere}
+#next{margin-top:10px}
+#review img{max-width:100%;max-height:145px;display:block;margin:16px auto}
+#review p{overflow-wrap:anywhere;margin-top:6px}
+#review h2{margin-top:24px}
+#summary{padding:24px 0;text-align:center}
+#summary h1{margin:8px 0 12px}
+#summary strong{font-size:42px;color:var(--blue)}
+dialog{width:min(400px,94vw);margin:auto}
+dialog::backdrop{background:#131736a6}
+dialog p{margin:12px 0 20px}
+#volume{width:100%;accent-color:var(--blue);height:44px;margin:12px 0}
+#zoom{width:min(1100px,98vw);padding:12px}
+#scroll{overflow:auto;max-height:72dvh;margin-top:12px}
+#big{display:block;width:100%;min-width:100%;margin:auto}
+@media(max-width:520px){
+ main{padding-inline:12px}header{height:62px}.hero{padding:22px}.molecule{transform:scale(.7) rotate(-25deg);right:15%}
+ .card{padding:16px}.mode{padding:14px 12px}.answer{padding:9px 10px;min-height:50px;gap:9px}
+ .stack{gap:8px}.picture{margin:10px 0}.brand{font-size:16px}#bar{margin:8px 0 12px}
+}
+@media(max-height:720px){header{height:56px}.picture{min-height:90px;padding:8px 9px 19px}.picture img{max-height:105px}.answer{min-height:46px;padding-block:6px}}
+@media(min-width:900px){main{padding-top:2vh}.hero{padding:36px}.molecule{right:21%;transform:scale(1.25) rotate(-25deg)}}
+</style>
+<main>
+<header>
+<div class="group brand"><span class="logo">⚗︎</span>Минимум формул</div>
+<button id="sound" aria-label="Настроить звук"></button>
+</header>
+<section id="home">
+<div class="hero">
+<div class="molecule" aria-hidden="true"><i class="bond" style="--r:0deg"></i><i class="bond" style="--r:110deg"></i><i class="bond" style="--r:215deg"></i><i class="bond" style="--r:280deg"></i></div>
+<small>Биохимия</small><h1>Узнай<br>формулу</h1>
+<p>10 вопросов из 204</p>
+</div>
+<div class="card">
+<h2>Режим занятия</h2>
+<div class="stack">
+<button id="exam" class="mode" aria-pressed="true"><span>Зачет<small>40 секунд на вопрос. Для зачета нужно 9 из 10.</small></span></button>
+<button id="practice" class="mode" aria-pressed="false"><span>Тренировка<small>Без таймера, в своем темпе.</small></span></button>
+</div>
+<button id="start" class="primary">Начать зачет →</button>
+</div>
+</section>
+<section id="quiz" hidden>
+<div class="row"><strong id="step"></strong><span id="clock"></span></div>
+<div id="bar"><div id="fill"></div></div>
+<h2 id="prompt"></h2>
+<button class="picture" id="picture"><img id="image" alt="Химическая формула"><span>Увеличить ⤢</span></button>
+<div class="stack" id="answers"></div>
+<div id="feedback" aria-live="polite" hidden></div>
+<button id="next" class="primary" hidden></button>
+<div class="row"><button id="leave" class="subtle">К режимам</button><button id="again" class="subtle">↻ Начать заново</button></div>
+</section>
+<section id="results" hidden>
+<div id="summary"><strong id="score"></strong><h1 id="outcome"></h1><p id="details" class="muted"></p></div>
+<div class="stack">
+<button id="retry" class="primary">Пройти заново →</button>
+<button id="errors" class="secondary">Повторить ошибки</button>
+<button id="back">Выбрать режим</button>
+</div>
+<div id="review"></div>
+</section>
+</main>
+<dialog id="audioSettings">
+<div class="row"><h2>Громкость звука</h2><strong id="percent"></strong></div>
+<input type="range" min="0" max="100" step="1" id="volume" aria-label="Громкость">
+<div class="row"><button class="secondary" id="mute">Без звука</button><button id="listen">Послушать</button></div>
+<p class="muted">Во время зачета таймер продолжает идти.</p>
+<button class="primary" id="done">Готово</button>
+</dialog>
+<dialog id="confirmExit"><h2 id="confirmTitle"></h2><p>Ответы этой попытки будут сброшены.</p>
+<div class="stack"><button id="cancel" class="primary">Продолжить тест</button><button id="confirm"></button></div></dialog>
+<dialog id="zoom"><div class="row"><button id="enlarge" class="secondary">Увеличить ×2</button><button id="closeImage">Закрыть ✕</button></div>
+<div id="scroll"><img id="big" alt="Увеличенная химическая формула"></div></dialog>
+<script src="questions.js"></script>
+<script src="trainer.js"></script>
+</html>
