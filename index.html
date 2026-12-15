@@ -1,58 +1,125 @@
-<!doctype html><html lang="ru"><meta charset="utf-8">
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Минимум формул</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101b28;color:#f6fafb;font:17px system-ui}
-main{height:100dvh;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#1d4050,transparent 70%)}
-section{padding:32px;text-align:center}h1{font:normal clamp(38px,6vw,76px) Georgia;margin:20px 0}
-p{color:#c6d9df;line-height:1.55}#go{background:#a4f3d9;color:#102938;font:bold 17px system-ui;padding:15px 26px;border:0;border-radius:12px;cursor:pointer;margin:14px 0}
-#go:hover{background:#cefbea}#screen{width:100%;height:100dvh}small{color:#b4cad2;display:block;margin:12px}
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+body {margin:0;background:#101b28;color:#f6fafb;font:16px system-ui;height:100dvh;display:flex;flex-direction:column}
+main {flex:1;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 70%,#1d4050,transparent 70%);text-align:center;padding:20px}
+h1 {font:normal clamp(38px,6vw,76px) Georgia;margin:20px 0}
+p,small {color:#c6d9df;line-height:1.55}
+button {background:#a4f3d9;color:#102938;font:600 15px system-ui;padding:10px 16px;border:0;border-radius:10px;cursor:pointer}
+button:hover {background:#cefbea}
+#go {font-size:18px;padding:15px 26px;margin:12px 0}
+header {display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+header p {font-size:14px;margin:0 auto 0 0}
+.secondary {background:#293e50;color:white}
+.secondary:hover {background:#36536a}
+#stage {flex:1;min-height:0;position:relative;background:black;display:grid;place-items:center}
+iframe {position:absolute;inset:0;width:100%;height:100%;border:0}
+dialog {color:white;background:#162939;border:1px solid #405669;padding:24px;border-radius:18px;max-width:min(420px,95vw)}
+dialog::backdrop {background:#050c18bd}
+h2 {margin:0}
+form {display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:850px){header {gap:8px;padding:8px}header p {display:none}strong {margin-right:auto}button {padding:9px;font-size:14px}}
 </style>
 <main id="intro"><section>
 <h1>Минимум формул</h1>
-<p id="info">Нажми «Начать тренировку» и следуй подсказкам на экране.</p>
+<p>10 вопросов из 204 · 40 секунд на ответ<br>Для зачета нужно ответить верно минимум на 9 вопросов.</p>
 <button id="go">Начать тренировку →</button>
-<small>Нажми F11, чтобы развернуть окно на весь экран.</small>
+<p>На синем экране нажми Enter.<br>Выбирай ответ стрелками ↑ ↓ и подтверждай клавишей Enter.</p>
 </section></main>
-<div id="screen" hidden></div>
+<header hidden>
+<strong id="count"></strong>
+<p>↑ ↓ &nbsp; Выбрать ответ &nbsp; · &nbsp; Enter &nbsp; Подтвердить</p>
+<button class="secondary" id="full">На весь экран</button>
+<button id="again">↻ Пройти заново</button>
+</header>
+<div hidden id="stage"></div>
+<dialog aria-labelledby="question">
+<h2 id="question">Начать новую попытку?</h2>
+<p>Текущий тест закроется. Если нужен результат, сделай снимок экрана перед повтором.</p>
+<form method="dialog">
+<button value="cancel" class="secondary" autofocus>Вернуться</button>
+<button value="restart">Начать заново</button>
+</form>
+</dialog>
+<template id="player">
+<link rel="stylesheet" href="./js-dos.css">
+<style>body{margin:0;background:black}#screen{width:100vw;height:100vh}</style>
+<div id="screen"></div>
+<script src="./js-dos.js"></script>
 <script>
-const start = document.querySelector('#go');
-const panel = document.querySelector('#screen');
-const intro = document.querySelector('#intro');
-const message = document.querySelector('#info');
-const base = './';
-function fail(){
-  intro.hidden=false;
-  intro.style.display='grid';
-  panel.hidden=true;
-  message.textContent='Не удалось загрузить тренажер. Проверь подключение к интернету.';
-  start.disabled=false;
-  start.textContent='Попробовать снова';
-  start.onclick=()=>location.reload();
+try {
+  Dos(document.querySelector('#screen'), {
+    url:new URL('formulas.jsdos',document.baseURI).href,
+    autoStart:true, workerThread:true, cloud:false, kiosk:true,
+    pathPrefix:new URL('emulators/',document.baseURI).href,
+    onEvent(event) {
+      if(event==='ci-ready') parent.postMessage('ready',parent.location.origin);
+    }
+  });
+} catch(error) {parent.postMessage('failed','*')}
+</script>
+</template>
+<script>
+const select = selector => document.querySelector(selector);
+const stage = select('#stage');
+const dialog = select('dialog');
+const full = select('#full');
+let attempt = 0;
+let frame;
+let timeout;
+function focusTest() {
+  if (!dialog.open) frame?.contentWindow?.focus();
 }
-start.onclick=async()=>{
-  start.disabled=true;
-  start.textContent='Загружаем…';
-  const timer=setTimeout(fail,90000);
-  try{
-    const css=document.createElement('link');
-    css.rel='stylesheet';
-    css.href=base+'js-dos.css';
-    document.head.append(css);
-    await new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      script.onload=resolve;
-      script.onerror=reject;
-      script.src=base+'js-dos.js';
-      document.head.append(script);
-    });
-    const url=new URL('formulas.jsdos',location.href).href;
-    panel.hidden=false;
-    intro.style.display='none';
-    Dos(panel,{url,autoStart:true,workerThread:true,cloud:false, kiosk:true,
-      pathPrefix:base+'emulators/',onEvent(event){
-        if(event==='ci-ready') clearTimeout(timer);
-      }});
-  }catch(error){console.error(error);clearTimeout(timer);fail()}
+function start() {
+  clearTimeout(timeout);
+  select('#intro').hidden = true;
+  select('header').hidden = stage.hidden = false;
+  select('#count').textContent = 'Попытка ' + ++attempt;
+  stage.textContent = 'Загружаем задания…';
+  frame = document.createElement('iframe');
+  frame.title = 'Минимум формул';
+  frame.srcdoc = '<!doctype html><meta charset="utf-8">' + select('#player').innerHTML;
+  stage.append(frame);
+  focusTest();
+  timeout = setTimeout(failed, 90000);
+}
+function failed() {
+  clearTimeout(timeout);
+  stage.textContent = 'Не удалось загрузить тест. Проверь интернет и нажми «Пройти заново».';
+}
+window.addEventListener('message', event => {
+  if (!frame || event.source !== frame.contentWindow || event.origin !== location.origin) return;
+  if (event.data === 'failed') failed();
+  if (event.data === 'ready') {
+    clearTimeout(timeout);
+    focusTest();
+  }
+});
+select('#go').onclick = start;
+select('#again').onclick = () => {
+  dialog.returnValue = 'cancel';
+  dialog.showModal();
 };
-</script></html>
+dialog.onclose = () => {
+  if (dialog.returnValue === 'restart') start();
+  else focusTest();
+};
+full.hidden = !document.fullscreenEnabled;
+full.onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {full.hidden = true}
+  focusTest();
+};
+document.onfullscreenchange = () => {
+  full.textContent = document.fullscreenElement ? 'Свернуть' : 'На весь экран';
+  focusTest();
+};
+</script>
+</html>
