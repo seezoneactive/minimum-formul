@@ -33,6 +33,11 @@ jobs:
           test -s site/emulators/wdosbox.js
           test -s site/emulators/wdosbox.wasm
           unzip -t formulas.jsdos
+      - name: Publish standalone mobile trainer in v2
+        run: |
+          mkdir site/v2
+          cp mobile.html site/v2/index.html
+          cp questions.js trainer.js site/v2/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
